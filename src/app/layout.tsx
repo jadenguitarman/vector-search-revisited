@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SignalDockPageView } from "../components/SignalDockPageView";
 
 export const metadata: Metadata = {
   title: "Vector Search Revisited | A retrieval decision guide",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><SignalDockPageView />{children}</body>
     </html>
   );
 }

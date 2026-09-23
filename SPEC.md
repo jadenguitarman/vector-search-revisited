@@ -23,19 +23,18 @@ The demo must answer: “Given my query mix, filters, latency needs, and operati
 
 ## 4. User experience
 
-The root route `/` is an article-shaped decision guide with:
+The root route `/` is a single viewport-filling demonstration surface with:
 
-- A short explanation of the benchmark and its limitations.
 - A query browser covering exact lookup, paraphrase, ambiguous request, and hard-filter cases.
 - Method controls for `Keyword`, `Semantic`, and `Hybrid` retrieval.
 - A hybrid-weight control with a visible numeric value and reset action.
 - Optional structured filters appropriate to the selected query.
-- Ranked result cards or a responsive table showing score, rank, matched fields, and filter status.
-- A metrics panel showing top-k relevance, filter correctness, and local elapsed time.
-- An interpretation panel explaining why the selected method behaved as it did.
-- A decision framework covering keyword, vector, hybrid, recommendation, and agentic retrieval.
+- Ranked results showing score, rank, matched fields, and filter status.
+- A compact metrics panel showing top-k relevance, filter correctness, and local elapsed time.
+- Concise caveats that identify fixture evidence and local relative timing without reproducing the article.
+- A desktop footprint of `100vw × 100dvh` with no page scroll and a mobile footprint of `100vw × 200dvh` with intentional vertical composition.
 
-The selected query, method, hybrid weight, and filters should be serializable in the URL for article links. The default page must render useful explanatory content before client hydration.
+The selected query, method, hybrid weight, and filters should be serializable in the URL for shareable demo links. The default page must render useful controls and initial ranked results before client hydration.
 
 ## 5. Fixture and judgment model
 
@@ -80,10 +79,10 @@ The evaluation code must be independent from React rendering and covered by test
 
 - Next.js App Router.
 - TypeScript with strict mode.
-- Server-rendered article and fixture payload.
+- Server-rendered benchmark controls and fixture payload.
 - Client component for query/method/filter controls and result comparison.
 - Pure retrieval and evaluation modules with unit tests.
-- No required API route, database, external model download, or provider credential.
+- No required API route, database, external model download, or provider credential. The shared folder-level SignalDock integration is optional, records anonymous page reads only, and is not part of the retrieval benchmark.
 
 ## 9. Optional hosted adapter
 

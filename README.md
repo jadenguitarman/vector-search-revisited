@@ -1,19 +1,18 @@
 # Vector Search Revisited
 
-An editorial companion benchmark for the Vector Search Revisited article. It helps readers decide when keyword search, semantic retrieval, or hybrid retrieval is the appropriate tool instead of presenting vector search as a universal replacement.
+The compact companion demo for the Vector Search Revisited article. It makes query, method, filter, ranking, and fixture-level metric changes visible without turning the demo surface into the article.
 
 This is a self-contained Next.js and TypeScript application. It runs from checked-in fixtures without external credentials and is designed to be deployable on Vercel.
 
 ## Reader experience
 
-The page should read like a practical decision guide with an interactive benchmark embedded in the article:
+The root route is a single benchmark surface:
 
-1. The article introduces a small catalog and explains what the benchmark can and cannot establish.
-2. A reader chooses a representative query or query type: exact lookup, paraphrase, ambiguous request, or filtered request.
-3. The reader switches between lexical, semantic, and hybrid methods.
-4. Results show ranking, whether hard filters were respected, and a compact evaluation summary.
-5. A hybrid-weight control makes the precision/recall tradeoff visible without implying that one weight is universally correct.
-6. The page ends with a decision framework covering keyword, vector, hybrid, recommendation, and agentic retrieval.
+1. A reader chooses a representative query or query type: exact lookup, paraphrase, ambiguous request, or filtered request.
+2. The reader switches between lexical, semantic, and hybrid methods.
+3. Results show ranking, whether hard filters were respected, and compact metrics.
+4. A hybrid-weight control makes the precision/recall tradeoff visible without implying that one weight is universally correct.
+5. The surface keeps only concise fixture and timing caveats; the full explanation belongs in the blog post.
 
 The experience should be useful as a blog embed or standalone link. Query, method, and filter state should be shareable in the URL. Results must distinguish measured fixture behavior from editorial judgment.
 
@@ -28,7 +27,8 @@ The first version should not require an Algolia account. The optional adapter is
 - Next.js App Router with TypeScript and strict type checking.
 - A checked-in catalog, query set, relevance judgments, and structured filters.
 - Pure TypeScript retrieval and evaluation modules.
-- Server-rendered article content with a focused interactive benchmark component.
+- Server-rendered benchmark controls and fixture payload with a focused interactive result component.
+- A 100vw × 100dvh desktop surface with no page scroll; a 100vw × 200dvh mobile composition for intentional vertical scrolling.
 - Accessible controls, responsive result tables, and reduced-motion support.
 - No secrets, persistent services, or external model downloads required for the baseline.
 

@@ -7,10 +7,10 @@ import type { CatalogRecord, FilterState, QueryFixture, RetrievalMethod, SearchS
 
 type BenchmarkProps = { catalog: CatalogRecord[]; queries: QueryFixture[]; initialState: SearchState };
 
-const methodCopy: Record<RetrievalMethod, { label: string; detail: string }> = {
-  keyword: { label: "Keyword", detail: "BM25 over name, description, and structured attributes." },
-  semantic: { label: "Semantic", detail: "Cosine similarity over a checked-in semantic tag representation." },
-  hybrid: { label: "Hybrid", detail: "Normalized BM25 + semantic similarity, blended by the visible weight." },
+const methodCopy: Record<RetrievalMethod, { label: string }> = {
+  keyword: { label: "Keyword" },
+  semantic: { label: "Semantic" },
+  hybrid: { label: "Hybrid" },
 };
 
 function formatScore(value: number): string { return `${Math.round(value * 100)}%`; }
@@ -72,24 +72,23 @@ export default function Benchmark({ catalog, queries, initialState }: BenchmarkP
       {output.error && <div className="error-state" role="alert">The benchmark could not run: {output.error}</div>}
       <div className="benchmark-controls">
         <div className="control-column query-column">
-          <label className="control-label" htmlFor="query-select">Choose a query</label>
+          <label className="control-label" htmlFor="query-select">Query</label>
           <select id="query-select" value={state.queryId} onChange={(event) => chooseQuery(event.target.value)}>
             {queries.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
-          <p className="control-help">{query.description}</p>
+          <span className="query-preview" aria-live="polite">“{query.text}”</span>
         </div>
         <fieldset className="control-column method-column">
-          <legend className="control-label">Choose a method</legend>
+          <legend className="control-label">Method</legend>
           <div className="method-options">
             {(Object.keys(methodCopy) as RetrievalMethod[]).map((method) => <button type="button" key={method} className={`method-button ${state.method === method ? "is-active" : ""}`} aria-pressed={state.method === method} onClick={() => setState((current) => ({ ...current, method }))}>{methodCopy[method].label}</button>)}
           </div>
-          <p className="control-help">{methodCopy[state.method].detail}</p>
         </fieldset>
         <div className="control-column weight-column">
           <label className="control-label" htmlFor="weight-range">Semantic weight <output htmlFor="weight-range">{Math.round(state.semanticWeight * 100)}%</output></label>
           <input id="weight-range" type="range" min="0" max="1" step="0.05" value={state.semanticWeight} onChange={(event) => setState((current) => ({ ...current, semanticWeight: Number(event.target.value) }))} disabled={state.method !== "hybrid"} />
           <div className="range-ends"><span>keyword</span><span>semantic</span></div>
-          <button type="button" className="text-button" onClick={() => setState((current) => ({ ...current, semanticWeight: 0.5 }))}>Reset weight</button>
+          <button type="button" className="text-button" onClick={() => setState((current) => ({ ...current, semanticWeight: 0.5 }))}>Reset</button>
         </div>
       </div>
 
@@ -107,15 +106,20 @@ export default function Benchmark({ catalog, queries, initialState }: BenchmarkP
         </div>
       </div>
 
-      <div className="benchmark-note"><span className="query-kind">{query.kind}</span><p>{query.editorialNote}</p><span className="share-note">State is shareable in the URL</span></div>
+      <div className="benchmark-note"><span className="query-kind">{query.kind}</span><span className="query-note">{query.text}</span><span className="share-note">50 records · local timing</span></div>
 
-      <div className="benchmark-results">
-        <div className="results-header"><div><span className="eyebrow">Results / {methodCopy[state.method].label}</span><h3>Ranked against the same question</h3></div><span className="result-count">{output.results.length} eligible records</span></div>
-        {output.results.length === 0 ? <div className="empty-state"><strong>No records meet every constraint.</strong><span>Reset a filter or choose a less constrained query to inspect ranking behavior.</span></div> : <div className="result-list">{output.results.slice(0, 6).map((result, index) => <article className="result-row" key={result.record.id}><div className="rank">{String(index + 1).padStart(2, "0")}</div><div className="result-main"><div className="result-title"><h4>{result.record.name}</h4><span className="result-category">{result.record.category} · {result.record.brand}</span></div><p>{result.record.description}</p><div className="result-tags">{result.matchedFields.map((field) => <span key={field}>{field} match</span>)}{result.filterPassed && <span className="filter-pass">✓ constraints pass</span>}</div></div><div className="result-score"><span>{formatScore(result.score)}</span><small>score</small></div></article>)}</div>}
+      <div className="benchmark-body">
+        <section className="benchmark-results" aria-labelledby="results-title">
+          <div className="results-header"><div><h2 id="results-title">Results</h2><span className="result-method">{methodCopy[state.method].label} ranking</span></div><span className="result-count">{output.results.length} eligible</span></div>
+        {output.results.length === 0 ? <div className="empty-state"><strong>No records meet every constraint.</strong><span>Reset a filter or choose a less constrained query.</span></div> : <div className="result-list">{output.results.slice(0, 6).map((result, index) => <article className="result-row" key={result.record.id}><div className="rank">{String(index + 1).padStart(2, "0")}</div><div className="result-main"><div className="result-title"><h4>{result.record.name}</h4><span className="result-category">{result.record.category} · {result.record.brand}</span></div><div className="result-tags">{result.matchedFields.map((field) => <span key={field}>{field} match</span>)}{result.filterPassed && <span className="filter-pass">✓ constraints pass</span>}</div></div><div className="result-score"><span>{formatScore(result.score)}</span><small>score</small></div></article>)}</div>}
+        </section>
+
+        <aside className="evaluation-panel" aria-label="Benchmark metrics">
+          <h2>Metrics</h2>
+          <div className="metrics-grid"><div className="metric-primary"><span className="metric-label">Top-k relevance</span><strong>{Math.round(output.metrics.relevanceRate * 100)}<small>%</small></strong><p>{output.metrics.relevantInTopK}/{output.metrics.topK} judged matches</p></div><div className="metric"><span className="metric-label">Filters</span><strong>{Math.round(output.metrics.filterPassRate * 100)}%</strong><p>constraint pass rate</p></div><div className="metric"><span className="metric-label">Elapsed</span><strong>{elapsedMs.toFixed(2)}<small> ms</small></strong><p>local relative time</p></div></div>
+          <p className="benchmark-footnote">Fixture evidence only. Filters apply before ranking; timing does not predict hosted performance.</p>
+        </aside>
       </div>
-
-      <div className="metrics-grid"><div className="metric-primary"><span className="eyebrow">Fixture evaluation</span><div className="metric-value">{Math.round(output.metrics.relevanceRate * 100)}<small>%</small></div><p>relevant in top {output.metrics.topK}</p></div><div className="metric"><span className="metric-label">Filter correctness</span><strong>{Math.round(output.metrics.filterPassRate * 100)}%</strong><p>eligible results satisfy hard constraints</p></div><div className="metric"><span className="metric-label">Local elapsed</span><strong>{elapsedMs.toFixed(2)}<small> ms</small></strong><p>relative fixture measurement</p></div><div className="metric"><span className="metric-label">Judged evidence</span><strong>{output.metrics.relevantInTopK}/{output.metrics.topK}</strong><p>query-specific relevance labels</p></div></div>
-      <p className="benchmark-footnote">Measured behavior is specific to this checked-in catalog, representation, query, and judgment set. It is not a vendor ranking or a prediction of production latency.</p>
     </div>
   );
 }
