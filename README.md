@@ -46,3 +46,9 @@ npm run build
 ```
 
 The demo is complete only when the local baseline runs from a clean checkout and the production build succeeds without provider credentials.
+
+## Baseline implementation
+
+The checked-in baseline uses 50 catalog records and 8 judged queries. Keyword retrieval is a small BM25 implementation over weighted name, description, and structured-attribute fields. Semantic retrieval uses cosine similarity over the `semanticText` tag representation stored with each record; it intentionally avoids runtime model downloads. Hybrid retrieval min-max-normalizes each score family within the eligible result set and exposes the semantic blend as a 0–100% control. Hard filters are applied before scoring and ranking, with deterministic relevance and ID tie-breaking.
+
+The elapsed-time figure is measured locally in the browser and is only a relative fixture measurement. It is not evidence about hosted latency, cost, or scale. The local baseline contains no hosted adapter, API route, database, credentials, or external model dependency.
