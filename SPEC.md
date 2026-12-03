@@ -82,7 +82,7 @@ The evaluation code must be independent from React rendering and covered by test
 - Server-rendered benchmark controls and fixture payload.
 - Client component for query/method/filter controls and result comparison.
 - Pure retrieval and evaluation modules with unit tests.
-- No required API route, database, external model download, or provider credential. The shared folder-level SignalDock integration is optional, records anonymous page reads only, and is not part of the retrieval benchmark.
+- No required API route, database, external model download, or provider credential. The shared Conduit integration is optional, records anonymous page views only, and is not part of the retrieval benchmark.
 
 ## 9. Optional hosted adapter
 

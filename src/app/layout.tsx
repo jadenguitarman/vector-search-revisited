@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { SignalDockPageView } from "../components/SignalDockPageView";
+import { ConduitPageView } from "../components/SignalDockPageView";
 
 export const metadata: Metadata = {
   title: "Vector Search Revisited | A retrieval decision guide",
